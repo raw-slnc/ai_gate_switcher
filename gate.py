@@ -12,6 +12,8 @@ from qgis.core import (QgsLayerTree, QgsMapLayer, QgsPrintLayout, QgsProject, Qg
                        QgsVectorLayer)
 from qgis.PyQt.QtXml import QDomDocument
 
+from .i18n import tr
+
 SCOPE = 'ai_gate_switcher'
 ALLOW_KEY = SCOPE + '/allow'
 MODE_KEY = 'ai_mode'
@@ -91,7 +93,7 @@ def export_layout(layout):
     os.close(handle)
     try:
         if not layout.saveAsTemplate(path, QgsReadWriteContext()):
-            raise RuntimeError('レイアウトを書き出せませんでした: %s' % layout.name())
+            raise RuntimeError(tr('Could not export the layout: %s') % layout.name())
         with open(path, encoding='utf-8') as f:
             return f.read()
     finally:
@@ -111,7 +113,7 @@ def import_layout(project, name, xml):
     layout = QgsPrintLayout(project)
     _items, ok = layout.loadFromTemplate(doc, QgsReadWriteContext())
     if not ok:
-        raise RuntimeError('レイアウトを読み込めませんでした: %s' % name)
+        raise RuntimeError(tr('Could not load the layout: %s') % name)
     layout.setName(new_name)
     # it was made from allowed data, so it goes to the next AI copy too
     set_layout_marked(layout, True)
@@ -134,17 +136,17 @@ def blocked_layers(project=None):
     blocked = {}
     for layer_id, layer in layers.items():
         if not is_marked(layer):
-            blocked[layer_id] = '未許可'
+            blocked[layer_id] = tr('Not allowed')
         elif layer.providerType() == 'virtual':
             # a virtual layer keeps the sources of other layers in its own URI
-            blocked[layer_id] = '仮想レイヤー（元データの場所を含むため）'
+            blocked[layer_id] = tr('Virtual layer (holds source locations)')
     # an allowed layer joined to a blocked one carries the blocked fields
     changed = True
     while changed:
         changed = False
         for layer_id, layer in layers.items():
             if layer_id not in blocked and _depends_on(layer) & set(blocked):
-                blocked[layer_id] = '通さないレイヤーと結合している'
+                blocked[layer_id] = tr('Joined to a layer that is not allowed')
                 changed = True
     return blocked
 
@@ -159,19 +161,19 @@ def check(project=None):
     project = project or QgsProject.instance()
     errors = []
     if is_ai_mode(project):
-        errors.append('このプロジェクトはすでにAIモードです。')
+        errors.append(tr('This project is already in AI mode.'))
     if not project.fileName():
-        errors.append('先にプロジェクトを保存してください。')
+        errors.append(tr('Save the project first.'))
     elif not os.path.isfile(project.fileName()):
-        errors.append('ファイルとして保存したプロジェクトだけに対応しています。')
+        errors.append(tr('Only projects saved as a file are supported.'))
     for layer in project.mapLayers().values():
         if layer.type() == QgsMapLayer.LayerType.VectorLayer and layer.isEditable() \
                 and layer.isModified():
-            errors.append('未保存の編集があります: %s' % layer.name())
+            errors.append(tr('There are unsaved edits: %s') % layer.name())
         if layer.providerType() == 'memory':
             # the copy is reloaded from disk, which empties memory layers
-            errors.append('メモリレイヤーは中身が失われます。'
-                          '先にファイルへ書き出してください: %s' % layer.name())
+            errors.append(tr('A memory layer would lose its contents. '
+                             'Export it to a file first: %s') % layer.name())
     return errors
 
 
@@ -181,15 +183,15 @@ def leftovers(project=None):
     notes = []
     kept = len(project.layoutManager().layouts()) - len(blocked_layouts(project))
     if kept:
-        notes.append('許可したレイアウト %d 件（中の文字や画像はそのままです）' % kept)
+        notes.append(tr('Allowed layouts: %d (their text and pictures stay as they are)') % kept)
     themes = project.mapThemeCollection().mapThemes()
     if themes:
-        notes.append('地図テーマ %d 件' % len(themes))
+        notes.append(tr('Map themes: %d') % len(themes))
     variables = project.customVariables()
     if variables:
-        notes.append('プロジェクト変数 %d 件' % len(variables))
+        notes.append(tr('Project variables: %d') % len(variables))
     if project.bookmarkManager().bookmarks():
-        notes.append('ブックマーク')
+        notes.append(tr('Bookmarks'))
     return notes
 
 
@@ -227,6 +229,6 @@ def enable(project=None):
     project.writeEntry(SCOPE, COPIED_KEY, [x.name() for x in manager.layouts()])
     if not project.write():
         raise RuntimeError(
-            '作業用の写しを保存できませんでした。元のプロジェクトを開き直してください。\n'
-            + project.error())
+            tr('Could not save the working copy. Open the original project again.')
+            + '\n' + project.error())
     return target, len(blocked)

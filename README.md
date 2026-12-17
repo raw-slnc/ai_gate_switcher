@@ -12,16 +12,18 @@ A QGIS plugin that lets you choose which layers and layouts an AI assistant conn
 
 ## English
 
+**Limit what the AI sees, not what it can do.** The plugin does not restrict any MCP command: within what you let through, your MCP plugin works as usual.
+
 **This plugin prevents mistakes. It is not a security sandbox.** Read [Limits](#limits) before using it with personal data.
 
-The user interface is in Japanese only.
+The interface is in English, and in Japanese when QGIS is set to Japanese.
 
 ### Two modes
 
 | Mode | What is in the project | Registered MCP plugins |
 |---|---|---|
-| Normal mode (通常モード) | Every layer and layout | Disabled |
-| AI mode (AIモード) | Only what you checked, in a working copy | Enabled |
+| Normal mode | Every layer and layout | Disabled |
+| AI mode | Only what you checked, in a working copy | Enabled |
 
 The original project file keeps everything. AI mode works on a copy named `<project>_ai.qgz` next to it.
 
@@ -30,16 +32,16 @@ The original project file keeps everything. AI mode works on a copy named `<proj
 1. Save your project as a `.qgz` or `.qgs` file.
 2. Open the panel with the yin-yang toolbar icon.
 3. On the **MCP** tab, check the MCP plugin you use. AI mode cannot be turned on until one is registered.
-4. On the **レイヤー** (layers) tab, check the layers the AI may see. Checking a group checks every layer in it now; layers added to the group later are not checked.
-5. On the **レイアウト** (layouts) tab, check the print layouts the AI may see.
-6. Press **AIモードへ切り替える** (switch to AI mode), or use the arrow next to the toolbar icon.
+4. On the **Layers** tab, check the layers the AI may see. Checking a group checks every layer in it now; layers added to the group later are not checked.
+5. On the **Layouts** tab, check the print layouts the AI may see.
+6. Press **Switch to AI mode**, or use the arrow next to the toolbar icon.
 7. Start the MCP server. It starts by itself only if the MCP plugin is set to auto-start.
 
 Nothing is checked at first, so nothing passes until you say so.
 
 ### Going back to normal mode
 
-Press **通常モードへ切り替える** (switch to normal mode). The plugin then:
+Press **Switch to normal mode**. The plugin then:
 
 1. Stops and disables the registered MCP plugins. If one cannot be stopped, nothing is switched.
 2. Asks which layouts made in AI mode to bring into the original project. Existing layouts are never overwritten; a layout with the same name is added as `name (AI)`.
@@ -89,6 +91,8 @@ GNU General Public License v2. See [LICENSE](LICENSE).
 ## 日本語
 
 MCP プラグインで接続した AI に、どのレイヤーとレイアウトを見せるかを選び、絞り込んだプロジェクトと全体のプロジェクトを切り替える QGIS プラグインです。
+
+**機能は絞らず、見せる範囲を絞る。** MCP の命令は制限しません。通した範囲の中では、お使いの MCP プラグインをそのまま使えます。
 
 **操作ミスを防ぐための仕組みで、情報を守り切る仕組みではありません。** 個人情報を扱う前に、[限界](#限界)を読んでください。
 
@@ -155,7 +159,7 @@ MCP プラグインで接続した AI に、どのレイヤーとレイアウト
 
 - QGIS 3.44 から 4.x
 - [QGIS MCP](https://github.com/nkarasiak/qgis-mcp) 0.16.1 と QGIS 4.2.2（Linux、Flatpak）で試しています。QGIS 3.44 は画面なしのテストのみです。Windows と macOS は未確認です。
-- 画面の表示は日本語のみです。
+- 画面の表示は英語です。QGIS の言語が日本語のときは、日本語になります。
 
 ### ライセンス
 

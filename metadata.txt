@@ -4,8 +4,10 @@ icon=icon-yinyang.png
 qgisMinimumVersion=3.44
 qgisMaximumVersion=4.99
 description=Choose which layers may stay in the project while an AI is connected.
-about=Mark the layers and layouts that may be shown to an AI assistant (for example through an MCP plugin). AI mode works on a copy of the project that holds only those, and switching back to normal mode opens the original again after stopping the MCP server. This prevents mistakes; it is not a security sandbox and cannot stop code running inside QGIS from reading files on disk.
+about=Limit what the AI sees, not what it can do: MCP commands are not restricted. Mark the layers and layouts that may be shown to an AI assistant (for example through an MCP plugin). AI mode works on a copy of the project that holds only those, and switching back to normal mode opens the original again after stopping the MCP server. This prevents mistakes; it is not a security sandbox and cannot stop code running inside QGIS from reading files on disk.
 version=0.1.0
+changelog=
+    0.1.0 - First release.
 author=Hideharu Masai
 email=hideharumasai@void.mints.ne.jp
 repository=https://github.com/raw-slnc/ai_gate_switcher
