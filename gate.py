@@ -8,8 +8,8 @@ rewritten.
 import os
 import tempfile
 
-from qgis.core import (QgsLayerTree, QgsMapLayer, QgsPrintLayout, QgsProject, QgsReadWriteContext,
-                       QgsVectorLayer)
+from qgis.core import (QgsLayerTree, QgsMapLayer, QgsPrintLayout, QgsProject,
+                       QgsReadWriteContext, QgsVectorLayer)
 from qgis.PyQt.QtXml import QDomDocument
 
 from .i18n import tr
@@ -93,7 +93,8 @@ def export_layout(layout):
     os.close(handle)
     try:
         if not layout.saveAsTemplate(path, QgsReadWriteContext()):
-            raise RuntimeError(tr('Could not export the layout: %s') % layout.name())
+            raise RuntimeError(
+                tr('Could not export the layout: %s') % layout.name())
         with open(path, encoding='utf-8') as f:
             return f.read()
     finally:
@@ -106,7 +107,8 @@ def import_layout(project, name, xml):
     new_name = name
     number = 1
     while manager.layoutByName(new_name) is not None:
-        new_name = '%s (AI)' % name if number == 1 else '%s (AI %d)' % (name, number)
+        new_name = ('%s (AI)' % name if number == 1
+                    else '%s (AI %d)' % (name, number))
         number += 1
     doc = QDomDocument()
     doc.setContent(xml)
@@ -167,8 +169,8 @@ def check(project=None):
     elif not os.path.isfile(project.fileName()):
         errors.append(tr('Only projects saved as a file are supported.'))
     for layer in project.mapLayers().values():
-        if layer.type() == QgsMapLayer.LayerType.VectorLayer and layer.isEditable() \
-                and layer.isModified():
+        if layer.type() == QgsMapLayer.LayerType.VectorLayer \
+                and layer.isEditable() and layer.isModified():
             errors.append(tr('There are unsaved edits: %s') % layer.name())
         if layer.providerType() == 'memory':
             # the copy is reloaded from disk, which empties memory layers
@@ -181,9 +183,11 @@ def leftovers(project=None):
     """Things that stay in the copy and may still contain personal data."""
     project = project or QgsProject.instance()
     notes = []
-    kept = len(project.layoutManager().layouts()) - len(blocked_layouts(project))
+    layouts = project.layoutManager().layouts()
+    kept = len(layouts) - len(blocked_layouts(project))
     if kept:
-        notes.append(tr('Allowed layouts: %d (their text and pictures stay as they are)') % kept)
+        notes.append(tr('Allowed layouts: %d '
+                        '(their text and pictures stay as they are)') % kept)
     themes = project.mapThemeCollection().mapThemes()
     if themes:
         notes.append(tr('Map themes: %d') % len(themes))
@@ -226,9 +230,11 @@ def enable(project=None):
     manager = project.layoutManager()
     for layout in blocked_layouts(project):
         manager.removeLayout(layout)
-    project.writeEntry(SCOPE, COPIED_KEY, [x.name() for x in manager.layouts()])
+    project.writeEntry(SCOPE, COPIED_KEY,
+                       [x.name() for x in manager.layouts()])
     if not project.write():
         raise RuntimeError(
-            tr('Could not save the working copy. Open the original project again.')
+            tr('Could not save the working copy. '
+               'Open the original project again.')
             + '\n' + project.error())
     return target, len(blocked)

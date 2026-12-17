@@ -58,7 +58,7 @@ def is_enabled(name):
 
 
 def disable_registered():
-    """Disable the registered plugins. Returns the names that would not stop."""
+    """Disable the registered plugins. Returns those that would not stop."""
     failed = []
     disabled = set(_read(_DISABLED))
     for name in registered():
@@ -75,14 +75,15 @@ def disable_registered():
 
 
 def enable_registered():
-    """Enable what the gate disabled. Returns the names that would not start."""
+    """Enable what the gate disabled. Returns those that would not start."""
     failed = []
     disabled = set(_read(_DISABLED))
     for name in registered():
         if name not in disabled:
             continue
         if not is_enabled(name):
-            if not (qgis.utils.loadPlugin(name) and qgis.utils.startPlugin(name)):
+            if not (qgis.utils.loadPlugin(name)
+                    and qgis.utils.startPlugin(name)):
                 failed.append(name)
                 continue
         QgsSettings().setValue('PythonPlugins/' + name, True)
@@ -92,7 +93,8 @@ def enable_registered():
 
 
 def _known():
-    return [qgis.utils.plugins[name] for name in KNOWN if name in qgis.utils.plugins]
+    return [qgis.utils.plugins[name] for name in KNOWN
+            if name in qgis.utils.plugins]
 
 
 def is_running():

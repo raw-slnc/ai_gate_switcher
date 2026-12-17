@@ -6,7 +6,8 @@ from qgis.core import QgsProject, QgsSettings
 from qgis.PyQt import sip
 from qgis.PyQt.QtCore import Qt, QTimer
 from qgis.PyQt.QtGui import QIcon
-from qgis.PyQt.QtWidgets import QDialog, QLabel, QMenu, QToolButton, QVBoxLayout
+from qgis.PyQt.QtWidgets import (QDialog, QLabel, QMenu, QToolButton,
+                                 QVBoxLayout)
 
 try:  # QGIS 4 (Qt6)
     from qgis.PyQt.QtGui import QAction
@@ -42,8 +43,10 @@ class AiGateSwitcherPlugin:
 
     def initGui(self):
         self.translator = i18n.install()  # before any text is made
-        icon = QIcon(os.path.join(os.path.dirname(__file__), 'icon-yinyang.svg'))
-        self.action = QAction(icon, 'AI Gate Switcher', self.iface.mainWindow())
+        icon = QIcon(os.path.join(os.path.dirname(__file__),
+                                  'icon-yinyang.svg'))
+        self.action = QAction(icon, 'AI Gate Switcher',
+                              self.iface.mainWindow())
         self.action.setCheckable(True)
         self.action.triggered.connect(self._toggle)
         self.iface.addPluginToMenu(_MENU, self.action)
@@ -57,7 +60,8 @@ class AiGateSwitcherPlugin:
         self.button = QToolButton()
         self.button.setDefaultAction(self.action)
         self.button.setMenu(self.menu)
-        self.button.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
+        self.button.setPopupMode(
+            QToolButton.ToolButtonPopupMode.MenuButtonPopup)
         self._button_action = self.iface.addToolBarWidget(self.button)
 
         # always visible while AI mode is on, even with the dock closed
@@ -72,14 +76,16 @@ class AiGateSwitcherPlugin:
         self._timer.timeout.connect(self._refresh)
 
         project = QgsProject.instance()
-        for signal in (project.layersAdded, project.layersRemoved, project.readProject,
-                       project.cleared):
+        for signal in (project.layersAdded, project.layersRemoved,
+                       project.readProject, project.cleared):
             signal.connect(self._schedule)
         manager = project.layoutManager()
-        for signal in (manager.layoutAdded, manager.layoutRemoved, manager.layoutRenamed):
+        for signal in (manager.layoutAdded, manager.layoutRemoved,
+                       manager.layoutRenamed):
             signal.connect(self._schedule)
 
-        self.panel = GatePanel(self.iface, self._show_state, self._set_window_mode)
+        self.panel = GatePanel(self.iface, self._show_state,
+                               self._set_window_mode)
         # the last used form is restored, but nothing opens by itself
         if QgsSettings().value(_WINDOW_KEY, False, type=bool):
             self.panel.chk_window.blockSignals(True)
@@ -90,7 +96,8 @@ class AiGateSwitcherPlugin:
             self._create_dock()
             self.dock.hide()
 
-        # normal mode of a gated project never stays connected (auto start, manual start)
+        # normal mode of a gated project never stays connected
+        # (auto start, manual start)
         self._guard = QTimer(self.iface.mainWindow())
         self._guard.setInterval(1000)
         self._guard.timeout.connect(self.guard)
@@ -98,11 +105,12 @@ class AiGateSwitcherPlugin:
 
     def unload(self):
         project = QgsProject.instance()
-        for signal in (project.layersAdded, project.layersRemoved, project.readProject,
-                       project.cleared):
+        for signal in (project.layersAdded, project.layersRemoved,
+                       project.readProject, project.cleared):
             signal.disconnect(self._schedule)
         manager = project.layoutManager()
-        for signal in (manager.layoutAdded, manager.layoutRemoved, manager.layoutRenamed):
+        for signal in (manager.layoutAdded, manager.layoutRemoved,
+                       manager.layoutRenamed):
             signal.disconnect(self._schedule)
         self._guard.stop()
         self._timer.stop()
@@ -128,7 +136,8 @@ class AiGateSwitcherPlugin:
         self.dock = GateDock(self.iface.mainWindow())
         self.dock.setWidget(self.panel)
         self.panel.show()
-        self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dock)
+        self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea,
+                                 self.dock)
         self.dock.visibilityChanged.connect(self.action.setChecked)
 
     def _remove_dock(self):
@@ -145,8 +154,10 @@ class AiGateSwitcherPlugin:
         if sys.platform == 'darwin':
             # otherwise the window opens in its own full screen space when
             # QGIS is full screen
-            flags = (Qt.WindowType.Window | Qt.WindowType.CustomizeWindowHint
-                     | Qt.WindowType.WindowTitleHint | Qt.WindowType.WindowSystemMenuHint
+            flags = (Qt.WindowType.Window
+                     | Qt.WindowType.CustomizeWindowHint
+                     | Qt.WindowType.WindowTitleHint
+                     | Qt.WindowType.WindowSystemMenuHint
                      | Qt.WindowType.WindowMinMaxButtonsHint
                      | Qt.WindowType.WindowCloseButtonHint)
         self.dialog = QDialog(None, flags)
@@ -211,7 +222,8 @@ class AiGateSwitcherPlugin:
     # ----------------------------------------------------------------------
 
     def guard(self):
-        if self.panel.switching or not gate.is_guarded() or not mcp.needs_block():
+        if (self.panel.switching or not gate.is_guarded()
+                or not mcp.needs_block()):
             self._warned = False
             return
         blocked = mcp.block()
@@ -219,14 +231,16 @@ class AiGateSwitcherPlugin:
             self.iface.messageBar().pushWarning(
                 'AI Gate Switcher',
                 tr('Normal mode: MCP was stopped and disabled.') if blocked
-                else tr('An MCP plugin could not be disabled. Stop it by hand.'))
+                else tr('An MCP plugin could not be disabled. '
+                        'Stop it by hand.'))
         self._warned = not blocked
         self.panel.refresh()
 
     def _update_menu(self):
         ready = can_switch()
         self.mode_action.setText(
-            tr('Switch to normal mode') if gate.is_ai_mode() else tr('Switch to AI mode'))
+            tr('Switch to normal mode') if gate.is_ai_mode()
+            else tr('Switch to AI mode'))
         self.mode_action.setEnabled(ready)
         self.mode_action.setToolTip('' if ready else not_set_up())
 

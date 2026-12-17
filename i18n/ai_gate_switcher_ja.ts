@@ -44,6 +44,10 @@
         <translation>操作ミスを防ぐための仕組みです。QGIS内で動くコードがディスク上のファイルを読むことは防げません。</translation>
     </message>
     <message>
+        <source>Allowed</source>
+        <translation>許可</translation>
+    </message>
+    <message>
         <source>The original project is saved as it is now first.</source>
         <translation>元のプロジェクトは、先に現在の状態で保存します。</translation>
     </message>
@@ -52,8 +56,20 @@
         <translation>MCPサーバーは必要なときに自分で起動してください。</translation>
     </message>
     <message>
+        <source>Could not save the original project.</source>
+        <translation>元のプロジェクトを保存できませんでした。</translation>
+    </message>
+    <message>
+        <source>These plugins could not be enabled:</source>
+        <translation>有効にできなかったプラグイン:</translation>
+    </message>
+    <message>
         <source>Memory layers would lose their contents. Export them to files first:</source>
         <translation>メモリレイヤーは中身が失われます。先にファイルへ書き出してください:</translation>
+    </message>
+    <message>
+        <source>Could not save the AI mode project.</source>
+        <translation>AIモードのプロジェクトを保存できませんでした。</translation>
     </message>
     <message>
         <source>Layouts to bring into the original project. Nothing is overwritten: an existing name gets &quot;(AI)&quot;.</source>
@@ -62,10 +78,6 @@
     <message>
         <source>Status</source>
         <translation>状態</translation>
-    </message>
-    <message>
-        <source>Allowed</source>
-        <translation>許可</translation>
     </message>
     <message>
         <source>Not allowed</source>
@@ -90,6 +102,10 @@
     <message>
         <source>Disabled</source>
         <translation>無効</translation>
+    </message>
+    <message>
+        <source>(will be overwritten)</source>
+        <translation>（上書きします）</translation>
     </message>
     <message>
         <source>%d of %d layers will be removed, and this copy will be opened:</source>
@@ -134,22 +150,6 @@
     <message>
         <source>Allowed %d/%d</source>
         <translation>許可 %d/%d</translation>
-    </message>
-    <message>
-        <source>(will be overwritten)</source>
-        <translation>（上書きします）</translation>
-    </message>
-    <message>
-        <source>Could not save the original project.</source>
-        <translation>元のプロジェクトを保存できませんでした。</translation>
-    </message>
-    <message>
-        <source>These plugins could not be enabled:</source>
-        <translation>有効にできなかったプラグイン:</translation>
-    </message>
-    <message>
-        <source>Could not save the AI mode project.</source>
-        <translation>AIモードのプロジェクトを保存できませんでした。</translation>
     </message>
     <message>
         <source>This project is already in AI mode.</source>

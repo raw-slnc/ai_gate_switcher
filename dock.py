@@ -4,10 +4,11 @@ import os
 import qgis.utils
 from qgis.core import QgsLayerTree, QgsPrintLayout, QgsProject
 from qgis.PyQt.QtCore import Qt, QTimer
-from qgis.PyQt.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QDockWidget,
-                                 QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMessageBox,
-                                 QPushButton, QTabWidget, QTreeWidget, QTreeWidgetItem,
-                                 QTreeWidgetItemIterator, QVBoxLayout, QWidget)
+from qgis.PyQt.QtWidgets import (
+    QCheckBox, QDialog, QDialogButtonBox, QDockWidget, QHBoxLayout, QLabel,
+    QListWidget, QListWidgetItem, QMessageBox, QPushButton, QTabWidget,
+    QTreeWidget, QTreeWidgetItem, QTreeWidgetItemIterator, QVBoxLayout,
+    QWidget)
 
 from . import gate, mcp
 from .i18n import tr
@@ -34,7 +35,8 @@ class GateDock(QDockWidget):
         super().__init__(_TITLE, parent)
         self.setObjectName('AiGateSwitcherDock')
         features = QDockWidget.DockWidgetFeature
-        self.setFeatures(features.DockWidgetClosable | features.DockWidgetMovable)
+        self.setFeatures(
+            features.DockWidgetClosable | features.DockWidgetMovable)
 
 
 class GatePanel(QWidget):
@@ -73,8 +75,10 @@ class GatePanel(QWidget):
         self.tabs = QTabWidget(body)
         self.tree = self._make_tree(tr('Layers shown to AI'))
         self.tree.setRootIsDecorated(True)
-        self.tree.itemExpanded.connect(lambda item: self._remember(item, False))
-        self.tree.itemCollapsed.connect(lambda item: self._remember(item, True))
+        self.tree.itemExpanded.connect(
+            lambda item: self._remember(item, False))
+        self.tree.itemCollapsed.connect(
+            lambda item: self._remember(item, True))
         self.layout_tree = self._make_tree(tr('Layouts shown to AI'))
         self.tabs.addTab(self.tree, tr('Layers'))
         self.tabs.addTab(self.layout_tree, tr('Layouts'))
@@ -86,8 +90,8 @@ class GatePanel(QWidget):
         self.tabs.setCornerWidget(self.chk_window, Qt.Corner.TopRightCorner)
         box.addWidget(self.tabs)
 
-        note = QLabel(tr('This prevents mistakes. It cannot stop code running in QGIS '
-                         'from reading files on disk.'), body)
+        note = QLabel(tr('This prevents mistakes. It cannot stop code '
+                         'running in QGIS from reading files on disk.'), body)
         note.setWordWrap(True)
         box.addWidget(note)
         # keep every tab and the check box visible on the tab row
@@ -108,7 +112,8 @@ class GatePanel(QWidget):
         item = QTreeWidgetItem([name, state])
         item.setData(0, _ID_ROLE, key)
         item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-        item.setCheckState(0, Qt.CheckState.Checked if checked else Qt.CheckState.Unchecked)
+        item.setCheckState(
+            0, Qt.CheckState.Checked if checked else Qt.CheckState.Unchecked)
         item.setDisabled(disabled)
         tree.addTopLevelItem(item)
 
@@ -124,10 +129,12 @@ class GatePanel(QWidget):
         self.tree.clear()
         root = project.layerTreeRoot()
         listed = set()
-        self._add_nodes(root, self.tree.invisibleRootItem(), '', blocked, ai, listed)
+        self._add_nodes(root, self.tree.invisibleRootItem(), '', blocked, ai,
+                        listed)
         for layer_id, layer in project.mapLayers().items():
             if layer_id not in listed:
-                self._add_layer(self.tree.invisibleRootItem(), layer, blocked, ai)
+                self._add_layer(self.tree.invisibleRootItem(), layer, blocked,
+                                ai)
         self.tree.resizeColumnToContents(0)
 
         self.layout_tree.clear()
@@ -135,8 +142,8 @@ class GatePanel(QWidget):
             marked = gate.is_layout_marked(layout)
             # layouts made while in AI mode only see allowed data
             state = tr('Allowed') if marked or ai else tr('Not allowed')
-            self._add_row(self.layout_tree, layout.name(), state, layout.name(),
-                          marked, ai)
+            self._add_row(self.layout_tree, layout.name(), state,
+                          layout.name(), marked, ai)
         self.layout_tree.resizeColumnToContents(0)
         self._filling = False
 
@@ -146,7 +153,8 @@ class GatePanel(QWidget):
             self.lbl_mode.setStyleSheet('')
         elif blocked:
             self.lbl_mode.setText(
-                tr('AI mode: %d layers here are not allowed. Remove them.') % len(blocked))
+                tr('AI mode: %d layers here are not allowed. Remove them.')
+                % len(blocked))
             self.lbl_mode.setStyleSheet(
                 'background:#c00000;color:white;padding:4px;font-weight:bold;')
         else:
@@ -159,7 +167,8 @@ class GatePanel(QWidget):
             self._go_back(tree, place)
         self._filling = False
         for button in (self.btn_all, self.btn_none):
-            button.setEnabled(not ai and self.tabs.currentWidget() is not self.mcp_tree)
+            button.setEnabled(
+                not ai and self.tabs.currentWidget() is not self.mcp_tree)
         self.btn_switch.setText(tr('Switch to normal mode') if ai
                                 else tr('Switch to AI mode'))
         self.btn_switch.setEnabled(can_switch())
@@ -172,8 +181,10 @@ class GatePanel(QWidget):
 
     def _place(self, tree):
         item = tree.currentItem()
-        return (None if item is None else self._key(item), max(tree.currentColumn(), 0),
-                tree.verticalScrollBar().value(), tree.horizontalScrollBar().value())
+        key = None if item is None else self._key(item)
+        return (key, max(tree.currentColumn(), 0),
+                tree.verticalScrollBar().value(),
+                tree.horizontalScrollBar().value())
 
     def _go_back(self, tree, place):
         key, column, down, across = place
@@ -190,7 +201,8 @@ class GatePanel(QWidget):
         tree.horizontalScrollBar().setValue(across)
 
     def _add_layer(self, parent, layer, blocked, ai):
-        item = QTreeWidgetItem(parent, [layer.name(), blocked.get(layer.id(), tr('Allowed'))])
+        state = blocked.get(layer.id(), tr('Allowed'))
+        item = QTreeWidgetItem(parent, [layer.name(), state])
         item.setData(0, _ID_ROLE, layer.id())
         self._set_check(item, Qt.CheckState.Checked if gate.is_marked(layer)
                         else Qt.CheckState.Unchecked, ai)
@@ -212,7 +224,8 @@ class GatePanel(QWidget):
             item = QTreeWidgetItem(parent, [node.name(), ''])
             sub_path = path + '/' + node.name()
             item.setData(0, _PATH_ROLE, sub_path)
-            count, on = self._add_nodes(node, item, sub_path, blocked, ai, listed)
+            count, on = self._add_nodes(node, item, sub_path, blocked, ai,
+                                        listed)
             total += count
             checked += on
             if count:
@@ -265,7 +278,8 @@ class GatePanel(QWidget):
             title = qgis.utils.pluginMetadata(name, 'name')
             title = name if title in ('', '__error__') else title
             state = tr('Enabled') if mcp.is_enabled(name) else tr('Disabled')
-            self._add_row(self.mcp_tree, title, state, name, name in chosen, False)
+            self._add_row(self.mcp_tree, title, state, name, name in chosen,
+                          False)
         self.mcp_tree.resizeColumnToContents(0)
         self._filling = False
 
@@ -330,78 +344,95 @@ class GatePanel(QWidget):
 
         blocked = gate.blocked_layers(project)
         target = gate.copy_path(project.fileName())
-        text = [tr('%d of %d layers will be removed, and this copy will be opened:')
+        layouts = project.layoutManager().layouts()
+        overwrite = ''
+        if os.path.exists(target):
+            overwrite = ' ' + tr('(will be overwritten)')
+        text = [tr('%d of %d layers will be removed, '
+                   'and this copy will be opened:')
                 % (len(blocked), len(project.mapLayers())),
-                target + (' ' + tr('(will be overwritten)') if os.path.exists(target) else ''),
+                target + overwrite,
                 tr('%d of %d layouts will be removed.')
-                % (len(gate.blocked_layouts(project)), len(project.layoutManager().layouts())),
+                % (len(gate.blocked_layouts(project)), len(layouts)),
                 '', tr('The original project is saved as it is now first.'),
                 tr('Start the MCP server yourself when you need it.')]
         if mcp.registered():
-            text.append(tr('Registered MCP plugins that were disabled will be enabled.'))
+            text.append(tr('Registered MCP plugins that were disabled '
+                           'will be enabled.'))
         notes = gate.leftovers(project)
         if notes:
             text += ['', tr('Stays in the copy (check it for personal data):')]
             text += ['- ' + n for n in notes]
         buttons = QMessageBox.StandardButton
-        answer = QMessageBox.question(self, _TITLE, '\n'.join(text),
-                                      buttons.Ok | buttons.Cancel, buttons.Cancel)
+        answer = QMessageBox.question(
+            self, _TITLE, '\n'.join(text), buttons.Ok | buttons.Cancel,
+            buttons.Cancel)
         if answer != buttons.Ok:
             return
 
         # keep the check marks (and current work) in the original
         gate.set_managed(project)
         if not project.write():
-            QMessageBox.critical(self, _TITLE, tr('Could not save the original project.')
-                                 + '\n' + project.error())
+            message = tr('Could not save the original project.')
+            QMessageBox.critical(self, _TITLE,
+                                 message + '\n' + project.error())
             return
         try:
             target, _removed = gate.enable(project)
         except RuntimeError as e:
             QMessageBox.critical(self, _TITLE, str(e))
             return
-        # reload from disk so nothing of the removed layers stays in the project
+        # reload from disk: nothing of the removed layers stays in the project
         if not self.iface.addProject(target):
-            QMessageBox.critical(self, _TITLE, tr('Could not open the working copy.'))
+            QMessageBox.critical(
+                self, _TITLE, tr('Could not open the working copy.'))
             return
         failed = mcp.enable_registered()
         if failed:
-            QMessageBox.warning(self, _TITLE, tr('These plugins could not be enabled:')
-                                + '\n' + '\n'.join(failed))
+            message = tr('These plugins could not be enabled:')
+            QMessageBox.warning(self, _TITLE,
+                                message + '\n' + '\n'.join(failed))
 
     def _to_normal(self):
         project = QgsProject.instance()
         original = gate.original_path(project.fileName())
         if not original or not os.path.isfile(original):
             QMessageBox.warning(
-                self, _TITLE, tr('The original project was not found. Open it by hand.'))
+                self, _TITLE,
+                tr('The original project was not found. Open it by hand.'))
             return
         # first of all: nothing may be connected when every layer comes back
         if not mcp.block():
             QMessageBox.critical(
-                self, _TITLE, tr('Not switching: an MCP plugin could not be stopped.'))
+                self, _TITLE,
+                tr('Not switching: an MCP plugin could not be stopped.'))
             return
         memory = [layer.name() for layer in project.mapLayers().values()
                   if layer.providerType() == 'memory']
         if memory:
-            message = tr('Memory layers would lose their contents. Export them to files first:')
-            QMessageBox.warning(self, _TITLE, message + '\n' + '\n'.join(memory))
+            message = tr('Memory layers would lose their contents. '
+                         'Export them to files first:')
+            QMessageBox.warning(self, _TITLE,
+                                message + '\n' + '\n'.join(memory))
             return
         chosen = self._choose_layouts(project)
         if chosen is None:
             return
         try:
             exported = [(name, gate.export_layout(
-                project.layoutManager().layoutByName(name))) for name in chosen]
+                project.layoutManager().layoutByName(name)))
+                for name in chosen]
         except RuntimeError as e:
             QMessageBox.critical(self, _TITLE, str(e))
             return
         if not project.write():
-            QMessageBox.critical(self, _TITLE, tr('Could not save the AI mode project.')
-                                 + '\n' + project.error())
+            message = tr('Could not save the AI mode project.')
+            QMessageBox.critical(self, _TITLE,
+                                 message + '\n' + project.error())
             return
         if not self.iface.addProject(original):
-            QMessageBox.critical(self, _TITLE, tr('Could not open the original project.'))
+            QMessageBox.critical(
+                self, _TITLE, tr('Could not open the original project.'))
             return
 
         project = QgsProject.instance()
@@ -413,7 +444,8 @@ class GatePanel(QWidget):
                 failed.append(str(e))
         gate.set_managed(project)
         if not project.write():
-            failed.append(tr('Could not save the original project.') + ' ' + project.error())
+            failed.append(tr('Could not save the original project.')
+                          + ' ' + project.error())
         if failed:
             QMessageBox.warning(self, _TITLE, '\n'.join(failed))
 
@@ -426,8 +458,9 @@ class GatePanel(QWidget):
         dialog = QDialog(self)
         dialog.setWindowTitle(_TITLE)
         box = QVBoxLayout(dialog)
-        label = QLabel(tr('Layouts to bring into the original project. Nothing is '
-                          'overwritten: an existing name gets "(AI)".'), dialog)
+        label = QLabel(tr('Layouts to bring into the original project. '
+                          'Nothing is overwritten: an existing name gets '
+                          '"(AI)".'), dialog)
         label.setWordWrap(True)
         box.addWidget(label)
         view = QListWidget(dialog)
